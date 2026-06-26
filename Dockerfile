@@ -1,0 +1,40 @@
+# Combined image: Node API + Python pipeline in one container.
+#
+# Why combined: the simplest correct deploy for a SQLite-backed system is to keep the
+# writer (Python pipeline) and reader (Node API) on the same host sharing one DB file on
+# a persistent disk. The API triggers the pipeline as a subprocess (POST /ingest/trigger),
+# exactly as the assessment suggests ("triggered on-demand via the Node API"). For a
+# multi-host setup you'd swap SQLite for hosted Postgres — see README "Scaling notes".
+
+FROM node:20-bookworm-slim
+
+# Python 3 for the scraper/clustering pipeline.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends python3 python3-pip python3-venv \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+# Python deps (isolated venv so we never fight the system Python).
+COPY scraper/requirements.txt ./scraper/requirements.txt
+RUN python3 -m venv /opt/venv \
+    && /opt/venv/bin/pip install --no-cache-dir -r scraper/requirements.txt
+ENV PATH="/opt/venv/bin:$PATH"
+
+# Node deps.
+COPY backend/package.json backend/package-lock.json* ./backend/
+RUN cd backend && npm install --omit=dev
+
+# App source.
+COPY scraper ./scraper
+COPY backend ./backend
+
+# Shared SQLite DB lives on a mounted disk in prod (set NEWSPULSE_DB to its path).
+ENV NEWSPULSE_DB=/data/newspulse.db
+ENV PYTHON_BIN=/opt/venv/bin/python3
+ENV PIPELINE_SCRIPT=/app/scraper/pipeline.py
+ENV PORT=4000
+EXPOSE 4000
+
+# Run an initial ingest at boot (so a cold deploy has data), then start the API.
+CMD ["sh", "-c", "/opt/venv/bin/python3 scraper/pipeline.py || true; node backend/src/server.js"]

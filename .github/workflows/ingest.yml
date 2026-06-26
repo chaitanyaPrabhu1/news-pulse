@@ -1,0 +1,28 @@
+# Alternative / additional scheduler: run the Python pipeline on a GitHub Actions cron.
+#
+# This is handy if you host the DB separately (e.g. a hosted Postgres via NEWSPULSE_DB)
+# so the Action can write to the same store the API reads. With the default SQLite setup
+# the DB lives on the API host's disk, so prefer the Render cron in render.yaml that pokes
+# POST /ingest/trigger instead. Kept here to show the GitHub Actions option from the brief.
+name: news-ingest
+
+on:
+  schedule:
+    - cron: "0 */3 * * *" # every 3 hours
+  workflow_dispatch: {} # allow manual runs
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install deps
+        run: pip install -r scraper/requirements.txt
+      - name: Run pipeline
+        env:
+          # Point at your hosted DB; for a remote Postgres you'd adapt scraper/db.py.
+          NEWSPULSE_DB: ${{ secrets.NEWSPULSE_DB }}
+        run: python scraper/pipeline.py

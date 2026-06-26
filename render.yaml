@@ -1,0 +1,34 @@
+# Render blueprint: one web service (Node API + Python pipeline) with a persistent disk
+# for the shared SQLite DB, plus a cron job that pokes the ingest endpoint on a schedule.
+#
+# Deploy: push to GitHub, then "New + > Blueprint" on Render and point it at this repo.
+services:
+  - type: web
+    name: newspulse-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    envVars:
+      - key: NEWSPULSE_DB
+        value: /data/newspulse.db
+      - key: PYTHON_BIN
+        value: /opt/venv/bin/python3
+      - key: PIPELINE_SCRIPT
+        value: /app/scraper/pipeline.py
+      - key: CORS_ORIGIN
+        value: "*" # tighten to your Vercel URL in the dashboard
+    disk:
+      name: newspulse-data
+      mountPath: /data
+      sizeGB: 1
+
+  # Refresh the news every 2 hours by triggering the API's ingest endpoint.
+  - type: cron
+    name: newspulse-ingest-cron
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    schedule: "0 */2 * * *"
+    dockerCommand: sh -c "curl -fsS -X POST $API_URL/ingest/trigger || true"
+    envVars:
+      - key: API_URL
+        sync: false # set to the deployed newspulse-api URL
