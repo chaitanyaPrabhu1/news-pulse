@@ -3,6 +3,7 @@ import cors from "cors";
 import { config } from "./config.js";
 import { router } from "./routes.js";
 import { getDb } from "./db.js";
+import { triggerIngest } from "./jobs.js";
 
 const app = express();
 
@@ -47,4 +48,22 @@ app.listen(config.port, () => {
   console.log(`News Pulse API listening on :${config.port}`);
   console.log(`  DB: ${config.dbPath}`);
   console.log(`  pipeline: ${config.pythonBin} ${config.pipelineScript}`);
+  maybeSeed();
 });
+
+// On a fresh boot with an empty DB (e.g. a free-tier cold start where SQLite is
+// ephemeral), kick off a one-off ingest in the background so the timeline self-populates
+// within ~20s. Non-blocking: the API is already serving. Skipped if data already exists
+// or if SEED_ON_EMPTY=false. Failures are non-fatal — the UI's "Refresh data" still works.
+function maybeSeed() {
+  if (process.env.SEED_ON_EMPTY === "false") return;
+  try {
+    const count = getDb().prepare("SELECT COUNT(*) AS c FROM articles").get().c;
+    if (count === 0) {
+      console.log("DB empty — starting background ingest to seed data…");
+      triggerIngest();
+    }
+  } catch (err) {
+    console.error("[seed] skipped:", err.message);
+  }
+}

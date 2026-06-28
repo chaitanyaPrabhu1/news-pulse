@@ -179,9 +179,9 @@ npm run dev                            # http://localhost:3000
 | Component       | Platform | Notes |
 | --------------- | -------- | ----- |
 | Frontend        | **Vercel** | First-class Next.js host; set `NEXT_PUBLIC_API_BASE` to the backend URL. |
-| Backend + pipeline | **Render** (Docker, from root `Dockerfile`) | One container runs the Node API *and* has Python available, so the API can spawn the pipeline. A 1 GB persistent disk holds `newspulse.db`. |
-| Scheduler       | **Render cron** (`render.yaml`) | Pokes `POST /ingest/trigger` every 2h. A GitHub Actions cron alternative is in `.github/workflows/ingest.yml`. |
-| Database        | **SQLite on the Render disk** | Co-locating writer + reader keeps it simple and free. |
+| Backend + pipeline | **Render** (Docker, from root `Dockerfile`) | One container runs the Node API *and* has Python available, so the API can spawn the pipeline (the brief's "triggered on-demand via the Node API" option). |
+| Python pipeline | **On-demand via the Node API** | `POST /ingest/trigger` runs it as a subprocess; the API also self-seeds an empty DB in the background on boot. Optional schedulers: a Render cron poking the endpoint, or the GitHub Actions cron in `.github/workflows/ingest.yml`. |
+| Database        | **SQLite** (in the container) | Co-locating writer + reader keeps it simple and free. Ephemeral on free tier — repopulated by the background self-seed and "Refresh data"; mount a disk (paid) to persist. |
 
 Env vars are set in the hosting dashboards (never committed). `render.yaml` is a one-click
 blueprint; the root `Dockerfile` builds the combined Node+Python image.

@@ -39,5 +39,7 @@ ENV PIPELINE_SCRIPT=/app/scraper/pipeline.py
 ENV PORT=4000
 EXPOSE 4000
 
-# Run an initial ingest at boot (so a cold deploy has data), then start the API.
-CMD ["sh", "-c", "/opt/venv/bin/python3 scraper/pipeline.py || true; node backend/src/server.js"]
+# Start the API immediately for a fast cold start. The server itself kicks off a
+# one-off background ingest if the DB is empty (see backend/src/server.js), so data
+# populates within ~20s without blocking startup or failing health checks.
+CMD ["node", "backend/src/server.js"]

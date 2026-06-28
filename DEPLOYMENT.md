@@ -33,16 +33,19 @@ pipeline as a subprocess for `POST /ingest/trigger`). The root `Dockerfile` and
 2. **New + → Blueprint** → select your `news-pulse` repo → **Apply**.
    - Render reads `render.yaml`, builds the `Dockerfile`, and creates the
      `newspulse-api` web service on the free plan.
-3. Wait for the build/deploy to finish (first build ~3–5 min). The container runs an
-   **ingest at boot**, so the API comes up with data already loaded.
+3. Wait for the build/deploy to finish (first build ~3–5 min). The API starts instantly;
+   if the DB is empty it **self-seeds in the background** (~1–2 min), so data appears
+   shortly after without blocking startup.
 4. Copy the service URL, e.g. `https://newspulse-api.onrender.com`. Test it:
    - `https://newspulse-api.onrender.com/health` → JSON with article/cluster counts
+     (counts climb as the background seed runs on first boot)
    - `https://newspulse-api.onrender.com/timeline` → cluster data
 
-> **Free-tier behavior:** the service sleeps after ~15 min idle and cold-starts on the
-> next request (a few seconds — the assessment explicitly allows this). No persistent
-> disk on free tier, so data regenerates on cold start and on "Refresh data" — fine for
-> review. For permanent storage, upgrade and uncomment the `disk:` block in `render.yaml`.
+> **Free-tier behavior:** the service sleeps after ~15 min idle and cold-starts in a few
+> **seconds** on the next request (the assessment explicitly allows this). No persistent
+> disk on free tier, so the DB is ephemeral — the background self-seed repopulates it
+> after a recycle, and "Refresh data" re-runs ingest on demand. For permanent storage,
+> upgrade and uncomment the `disk:` block in `render.yaml`.
 
 ---
 
@@ -99,4 +102,4 @@ Data refreshes three ways:
 | Frontend loads but shows "Couldn't reach the API" | `NEXT_PUBLIC_API_BASE` wrong/missing in Vercel, or CORS too strict. Re-check Steps 2–3. Note: changing it requires a redeploy. |
 | First request is slow | Free-tier cold start — expected, allowed by the brief. |
 | Render build fails on `better-sqlite3` | It ships prebuilt binaries; ensure the Docker build used `node:20-bookworm-slim` (glibc) as in the `Dockerfile`. |
-| Timeline empty after deploy | Hit `POST /ingest/trigger` once (or the UI Refresh button) and wait ~20s. |
+| Timeline empty right after deploy | The background self-seed is still running — wait ~1–2 min, or hit the UI "Refresh data" button. |
