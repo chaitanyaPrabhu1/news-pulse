@@ -190,8 +190,8 @@ blueprint; the root `Dockerfile` builds the combined Node+Python image.
 > Vercel config) but the hosted URLs must be created under the reviewer's own
 > Vercel/Render accounts — fill them in here once deployed:
 >
-> - Live frontend: `<add after deploy>`
-> - Live API: `<add after deploy>`
+> - Live frontend: `<add after Vercel deploy>`
+> - Live API: https://newspulse-api-laxa.onrender.com (try `/health`, `/clusters`, `/timeline`)
 
 ### Scaling notes (SQLite → Postgres)
 
