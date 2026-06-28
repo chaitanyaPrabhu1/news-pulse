@@ -29,7 +29,10 @@ RUN cd backend && npm install --omit=dev
 COPY scraper ./scraper
 COPY backend ./backend
 
-# Shared SQLite DB lives on a mounted disk in prod (set NEWSPULSE_DB to its path).
+# Shared SQLite DB. If a persistent disk is mounted at /data (paid plans) the data
+# survives restarts; on free tiers /data is ephemeral and the boot-time ingest below
+# simply regenerates it. We create the dir so it works either way.
+RUN mkdir -p /data
 ENV NEWSPULSE_DB=/data/newspulse.db
 ENV PYTHON_BIN=/opt/venv/bin/python3
 ENV PIPELINE_SCRIPT=/app/scraper/pipeline.py

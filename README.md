@@ -172,6 +172,8 @@ npm run dev                            # http://localhost:3000
 
 ## Part 4 — Deployment
 
+**Step-by-step instructions: [`DEPLOYMENT.md`](./DEPLOYMENT.md).**
+
 **What runs where, and why:**
 
 | Component       | Platform | Notes |
