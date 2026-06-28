@@ -212,8 +212,9 @@ the rest of the system doesn't care.
 
 ## Part 5 — Video walkthrough
 
-Script + talking points in [`VIDEO.md`](./VIDEO.md). (Recording link to be added on
-submission.)
+**🎥 Watch the walkthrough:** https://drive.google.com/file/d/1JqWL0fC2us2RgKvtiGENhgNjRrRQHpXG/view?usp=sharing
+
+Script + talking points in [`VIDEO.md`](./VIDEO.md).
 
 ---
 

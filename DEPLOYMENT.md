@@ -91,7 +91,7 @@ Data refreshes three ways:
    - [ ] Live frontend URL (Vercel)
    - [ ] Live backend URL (Render — `/health` and `/timeline` are browsable)
    - [x] README (setup, architecture, clustering approach + limits, sources)
-   - [ ] 2–3 min video (`VIDEO.md` has the script)
+   - [x] 2–3 min video (`VIDEO.md` has the script) — https://drive.google.com/file/d/1JqWL0fC2us2RgKvtiGENhgNjRrRQHpXG/view?usp=sharing
 
 ---
 
