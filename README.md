@@ -4,6 +4,10 @@ Pulls live articles from several news RSS feeds, groups related articles into **
 clusters**, and shows those clusters on an interactive **timeline**. Built for the
 Xponentium India full-stack internship assessment.
 
+> **🔴 Live demo:** https://news-pulse-rosy-seven.vercel.app &nbsp;·&nbsp;
+> **API:** https://newspulse-api-laxa.onrender.com/timeline
+> _(free tier — the API may take a few seconds to wake on first request)_
+
 ```
 RSS feeds ──► Python pipeline ──► SQLite ──► Node API ──► Next.js timeline
             (scrape · extract ·            (REST)        (visualize · explore)
@@ -190,8 +194,12 @@ blueprint; the root `Dockerfile` builds the combined Node+Python image.
 > Vercel config) but the hosted URLs must be created under the reviewer's own
 > Vercel/Render accounts — fill them in here once deployed:
 >
-> - Live frontend: `<add after Vercel deploy>`
-> - Live API: https://newspulse-api-laxa.onrender.com (try `/health`, `/clusters`, `/timeline`)
+> - **Live frontend:** https://news-pulse-rosy-seven.vercel.app
+> - **Live API:** https://newspulse-api-laxa.onrender.com (try `/health`, `/clusters`, `/timeline`)
+>
+> Both are on free tiers — the API sleeps after ~15 min idle and takes a few seconds to
+> wake on the first request (allowed by the brief). Open the API `/health` URL first to
+> wake it before demoing the frontend.
 
 ### Scaling notes (SQLite → Postgres)
 
